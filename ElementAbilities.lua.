@@ -1,0 +1,231 @@
+
+-- GOD FRONTIER
+-- Elemental Ability Database
+-- Version 1.0
+
+local ElementAbilities = {}
+
+ElementAbilities.Elements = {
+    Fire = {
+        Rarity = "Rare",
+        Moves = {
+            "Flame Burst", "Fireball", "Burning Kick",
+            "Flame Dash", "Fire Wall", "Dragon Breath",
+            "Meteor Drop", "Flame Tornado", "Explosive Orb",
+            "Inferno Wave", "Phoenix Wings", "Blazing Spear",
+            "Magma Explosion", "Solar Flame", "Dragon Claw",
+            "Hellfire Rain", "Phoenix Storm", "Inferno Dragon",
+            "Eternal Blaze", "Sun Explosion", "World Burner",
+            "Divine Inferno"
+        }
+    },
+
+    Water = {
+        Rarity = "Uncommon",
+        Moves = {
+            "Water Blast", "Water Whip", "Aqua Dash",
+            "Water Shield", "Bubble Trap", "Water Spear",
+            "Tidal Wave", "Aqua Ring", "Ocean Prison",
+            "Water Dragon", "Healing Rain", "Tsunami Strike",
+            "Whirlpool", "Deep Sea Pressure", "Ocean Explosion",
+            "Leviathan Summon", "Frozen Ocean", "Abyssal Wave",
+            "Ocean King", "Poseidon's Wrath"
+        }
+    },
+
+    Earth = {
+        Rarity = "Common",
+        Moves = {
+            "Stone Punch", "Rock Throw", "Earth Wall",
+            "Stone Shield", "Earth Dash", "Boulder Drop",
+            "Ground Slam", "Rock Spikes", "Earth Prison",
+            "Mountain Fist", "Crystal Armor", "Earthquake",
+            "Stone Dragon", "Magma Ground", "Titan Punch",
+            "Mountain Breaker", "Crystal Explosion",
+            "World Tremor", "Titan's Wrath"
+        }
+    },
+
+    Wind = {
+        Rarity = "Uncommon",
+        Moves = {
+            "Wind Slash", "Air Dash", "Wind Bullet",
+            "Tornado Kick", "Air Shield", "Wind Blade",
+            "Cyclone", "Sky Jump", "Vacuum Sphere",
+            "Wind Prison", "Storm Cutter", "Flying Dragon",
+            "Hurricane", "Sky Tornado", "Tempest Strike",
+            "Thunderstorm Wind", "Heaven's Cyclone",
+            "Divine Hurricane", "World Storm",
+            "Eternal Tempest", "God of Winds"
+        }
+    },
+
+    Ice = {
+        Rarity = "Rare",
+        Moves = {
+            "Ice Spike", "Frost Ball", "Ice Dash",
+            "Frozen Shield", "Ice Wall", "Snowstorm",
+            "Frost Blade", "Ice Prison", "Frozen Ground",
+            "Crystal Rain", "Ice Dragon", "Blizzard",
+            "Frozen Spears", "Arctic Explosion", "Frost Nova",
+            "Absolute Zero", "Glacial Prison", "Eternal Winter",
+            "Frozen Kingdom", "Ice Phoenix", "Crystal Storm",
+            "Glacier Breaker", "God of Frost"
+        }
+    },
+
+    Lightning = {
+        Rarity = "Epic",
+        Moves = {
+            "Spark Shot", "Lightning Dash", "Thunder Punch",
+            "Electric Shield", "Thunder Strike", "Flash Step",
+            "Lightning Spear", "Thunder Wave", "Electric Prison",
+            "Thunder Dragon", "Plasma Burst", "Storm Cage",
+            "Thunder Rain", "Lightning Storm", "Thunder God Mode",
+            "Divine Bolt", "Flash Explosion", "Sky Judgment",
+            "Thunder Emperor", "Infinite Lightning",
+            "Heavenly Thunder", "Storm King",
+            "Thunder Dimension", "Godspeed", "Absolute Thunder"
+        }
+    },
+
+    Shadow = {
+        Rarity = "Legendary",
+        Moves = {
+            "Shadow Ball", "Dark Dash", "Shadow Claw",
+            "Dark Shield", "Shadow Clone", "Darkness Wave",
+            "Shadow Blade", "Dark Prison", "Phantom Step",
+            "Nightfall", "Shadow Dragon", "Dark Dimension",
+            "Phantom Army", "Void Explosion", "Black Hole",
+            "Eternal Darkness", "Shadow Emperor",
+            "Nightmare Realm", "Abyss Strike", "Void Dragon",
+            "Darkness Domain", "Phantom King", "Infinite Void",
+            "World of Shadows", "Eclipse", "Abyssal God",
+            "Shadow Deity"
+        }
+    },
+
+    Light = {
+        Rarity = "Mythical",
+        Moves = {
+            "Light Beam", "Flash Dash", "Light Orb",
+            "Divine Shield", "Healing Light", "Holy Spear",
+            "Radiant Burst", "Light Wings", "Solar Beam",
+            "Sacred Circle", "Angelic Slash", "Divine Rain",
+            "Holy Dragon", "Celestial Prison", "Sun Explosion",
+            "Heaven's Judgment", "Sacred Storm",
+            "Light Dimension", "Angel Transformation",
+            "Divine Phoenix", "Celestial Dragon", "Starfall",
+            "Heavenly Protection", "Solar Emperor",
+            "Eternal Radiance", "Divine Resurrection", "God Ray",
+            "Celestial Dominion", "Universe Light",
+            "Creator's Judgment"
+        }
+    }
+}
+
+-- Calculate the level needed for a move.
+-- The first four moves are available immediately.
+
+function ElementAbilities.GetMoveLevel(elementName, moveIndex)
+    local element = ElementAbilities.Elements[elementName]
+
+    if not element or not element.Moves[moveIndex] then
+        return nil
+    end
+
+    local total = #element.Moves
+
+    if moveIndex <= 4 then
+        return 1
+    end
+
+    return math.ceil(
+        5 + ((moveIndex - 4) / (total - 4)) * 95
+    )
+end
+
+-- Special trials required for the strongest moves.
+
+function ElementAbilities.GetRequiredTrial(elementName, moveIndex)
+    local element = ElementAbilities.Elements[elementName]
+
+    if not element then
+        return nil
+    end
+
+    local total = #element.Moves
+
+    if moveIndex >= total - 1 then
+        return "FinalTrial"
+    elseif moveIndex >= total - 4 then
+        return "MasterTrial"
+    elseif moveIndex >= total - 8 then
+        return "AdvancedTrial"
+    end
+
+    return nil
+end
+
+-- Check whether a player can use a move.
+
+function ElementAbilities.CanUnlockMove(
+    elementName,
+    moveIndex,
+    playerLevel,
+    completedTrials
+)
+    local element = ElementAbilities.Elements[elementName]
+
+    if not element or not element.Moves[moveIndex] then
+        return false, "Move does not exist"
+    end
+
+    local requiredLevel =
+        ElementAbilities.GetMoveLevel(elementName, moveIndex)
+
+    if playerLevel < requiredLevel then
+        return false, "You need level " .. requiredLevel
+    end
+
+    local requiredTrial =
+        ElementAbilities.GetRequiredTrial(elementName, moveIndex)
+
+    if requiredTrial and not completedTrials[requiredTrial] then
+        return false, "Complete " .. requiredTrial
+    end
+
+    return true, "Move unlocked!"
+end
+
+-- Get all unlocked moves for a player.
+
+function ElementAbilities.GetUnlockedMoves(
+    elementName,
+    playerLevel,
+    completedTrials
+)
+    local element = ElementAbilities.Elements[elementName]
+    local unlocked = {}
+
+    if not element then
+        return unlocked
+    end
+
+    for index, moveName in ipairs(element.Moves) do
+        local canUnlock = ElementAbilities.CanUnlockMove(
+            elementName,
+            index,
+            playerLevel,
+            completedTrials
+        )
+
+        if canUnlock then
+            table.insert(unlocked, moveName)
+        end
+    end
+
+    return unlocked
+end
+
+return ElementAbilities
